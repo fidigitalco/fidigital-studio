@@ -3,22 +3,30 @@
 # installs or updates the fidigital site next to what the server already runs.
 #   code      /opt/fidigital          (copied by push.sh)
 #   data      /var/lib/fidigital/studio.db   (contact messages)
-#   service   fidigital.service  → uvicorn on 127.0.0.1:$PORT
+#   service   fidigital.service  → uvicorn on 127.0.0.1:<port in /etc/fidigital.port>
 #   Caddy     $HOST_NAME → 127.0.0.1:$PORT, HTTPS on its own
 set -euo pipefail
 APP=/opt/fidigital
-PORT=8020
+PORT_FILE=/etc/fidigital.port
 HOST_NAME=fidigital.164.68.119.214.sslip.io
 CADDYFILE=/etc/caddy/Caddyfile
 
 id fidigital >/dev/null 2>&1 || useradd --system --home "$APP" --shell /usr/sbin/nologin fidigital
 mkdir -p /var/lib/fidigital && chown fidigital:fidigital /var/lib/fidigital
 
-# Port check: free, or already ours.
-if ss -ltnH "sport = :$PORT" | grep -q . && ! systemctl is-active --quiet fidigital; then
-  echo "Port $PORT is taken by something else; set PORT in deploy/server.sh and push again." >&2
-  exit 1
+# The port: the one chosen on the first install, else the first free one
+# from 8020 up (the server runs other apps; never take a port in use).
+if [ -s "$PORT_FILE" ]; then
+  PORT=$(cat "$PORT_FILE")
+else
+  PORT=""
+  for p in $(seq 8020 8099); do
+    if ! ss -ltnH "sport = :$p" | grep -q .; then PORT=$p; break; fi
+  done
+  [ -n "$PORT" ] || { echo "No free port in 8020-8099" >&2; exit 1; }
+  echo "$PORT" > "$PORT_FILE"
 fi
+echo "Port: $PORT"
 
 [ -x "$APP/backend/.venv/bin/python" ] || python3 -m venv "$APP/backend/.venv"
 "$APP/backend/.venv/bin/pip" install -q --upgrade pip
