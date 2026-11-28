@@ -2,7 +2,6 @@
 # Runs ON the server as root (deploy/push.sh calls it). Safe to run again:
 # installs or updates the fidigital site next to what the server already runs.
 #   code      /opt/fidigital          (copied by push.sh)
-#   data      /var/lib/fidigital/studio.db   (contact messages)
 #   service   fidigital.service  → uvicorn on 127.0.0.1:<port in /etc/fidigital.port>
 #   Caddy     $HOST_NAME → 127.0.0.1:$PORT, HTTPS on its own
 set -euo pipefail
@@ -12,7 +11,6 @@ HOST_NAME=fidigital.164.68.119.214.sslip.io
 CADDYFILE=/etc/caddy/Caddyfile
 
 id fidigital >/dev/null 2>&1 || useradd --system --home "$APP" --shell /usr/sbin/nologin fidigital
-mkdir -p /var/lib/fidigital && chown fidigital:fidigital /var/lib/fidigital
 
 # The port: the one chosen on the first install, else the first free one
 # from 8020 up (the server runs other apps; never take a port in use).
@@ -35,20 +33,18 @@ echo "Port: $PORT"
 
 cat > /etc/systemd/system/fidigital.service <<UNIT
 [Unit]
-Description=fidigital studio site
+Description=fidigital site
 After=network.target
 
 [Service]
 User=fidigital
 Group=fidigital
 WorkingDirectory=$APP/backend
-Environment=STUDIO_DB=/var/lib/fidigital/studio.db
 Environment=STUDIO_DIST=$APP/frontend/dist
 ExecStart=$APP/backend/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port $PORT --proxy-headers --forwarded-allow-ips 127.0.0.1
 Restart=always
 NoNewPrivileges=true
 ProtectSystem=strict
-ReadWritePaths=/var/lib/fidigital
 ProtectHome=true
 PrivateTmp=true
 

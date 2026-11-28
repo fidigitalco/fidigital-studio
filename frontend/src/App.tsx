@@ -1,20 +1,26 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { T, type Lang, type Strings } from './i18n';
 
+type Group = 'apps' | 'games';
 type Project = {
   slug: string;
   name: string;
   icon: string;
   color: string;
+  group: Group;
   status: 'live' | 'beta' | 'building';
-  kind: 'app' | 'game';
   platforms: string[];
   stack: string[];
   links: { web?: string; appStore?: string; googlePlay?: string };
+  category: string;
+  statusLine: string;
   tagline: string;
   summary: string;
+  body: string;
   features: string[];
 };
+
+const GROUPS: Group[] = ['apps', 'games'];
 
 function initialLang(): Lang {
   try {
@@ -24,15 +30,21 @@ function initialLang(): Lang {
   return navigator.language?.toLowerCase().startsWith('az') ? 'az' : 'en';
 }
 
+// The section lives in the address (#apps, #games), so either can be shared.
+function groupFromHash(): Group {
+  return location.hash === '#games' ? 'games' : 'apps';
+}
+
 export default function App() {
   const [lang, setLang] = useState<Lang>(initialLang);
+  const [group, setGroup] = useState<Group>(groupFromHash);
   const [projects, setProjects] = useState<Project[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const [open, setOpen] = useState<string | null>(() => new URLSearchParams(location.search).get('p'));
   const t = T[lang];
 
   useEffect(() => {
     document.documentElement.lang = lang;
+    document.title = lang === 'az' ? 'fidigital · tətbiqlər və oyunlar' : 'fidigital · apps and games';
     try { localStorage.setItem('lang', lang); } catch { /* storage blocked */ }
     let live = true;
     fetch(`/api/projects?lang=${lang}`)
@@ -42,34 +54,30 @@ export default function App() {
     return () => { live = false; };
   }, [lang]);
 
-  // ?p=<slug> opens a project, so a project has a link of its own.
   useEffect(() => {
-    const url = new URL(location.href);
-    if (open) url.searchParams.set('p', open); else url.searchParams.delete('p');
-    history.replaceState(null, '', url);
-  }, [open]);
+    const onHash = () => setGroup(groupFromHash());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
 
-  const current = projects?.find((p) => p.slug === open) ?? null;
-  const platformCount = useMemo(
-    () => new Set((projects ?? []).flatMap((p) => p.platforms)).size,
-    [projects],
-  );
+  function pick(g: Group) {
+    setGroup(g);
+    history.replaceState(null, '', `#${g}`);
+  }
+
+  const count = (g: Group) => projects?.filter((p) => p.group === g).length ?? 0;
+  const shown = projects?.filter((p) => p.group === group) ?? null;
 
   return (
     <>
-      <header className="nav">
-        <div className="wrap nav-in">
-          <a className="logo" href="#top" aria-label="fidigital studio">
+      <header className="top">
+        <div className="wrap top-in">
+          <a className="logo" href="#apps" onClick={() => pick('apps')} aria-label="fidigital">
             <span className="logo-mark" aria-hidden="true">fi<i /></span>
-            <span className="logo-word">fidigital<span> studio</span></span>
+            <span className="logo-word">fidigital</span>
           </a>
-          <nav className="nav-links" aria-label="Main">
-            <a href="#work">{t.nav.work}</a>
-            <a href="#studio">{t.nav.studio}</a>
-            <a href="#contact">{t.nav.contact}</a>
-          </nav>
           <div className="lang" role="group" aria-label="Language">
-            {(['en', 'az'] as const).map((l) => (
+            {(['az', 'en'] as const).map((l) => (
               <button key={l} type="button" className={l === lang ? 'on' : ''} aria-pressed={l === lang} onClick={() => setLang(l)}>
                 {l.toUpperCase()}
               </button>
@@ -78,192 +86,97 @@ export default function App() {
         </div>
       </header>
 
-      <main id="top">
-        <section className="hero">
-          <div className="wrap">
-            <p className="eyebrow">{t.hero.eyebrow}</p>
-            <h1>{t.hero.title1}<br /><span className="grad">{t.hero.title2}</span></h1>
-            <p className="lead">{t.hero.body}</p>
-            <div className="hero-cta">
-              <a className="btn primary" href="#work">{t.hero.cta}</a>
-              <a className="btn ghost" href="#contact">{t.hero.cta2}</a>
-            </div>
-            {projects && (
-              <dl className="stats">
-                <div><dt>{projects.length}</dt><dd>{t.stats.products}</dd></div>
-                <div><dt>{platformCount}</dt><dd>{t.stats.platforms}</dd></div>
-                <div><dt>100%</dt><dd>{t.stats.inhouse}</dd></div>
-              </dl>
-            )}
-            {projects && (
-              <div className="icon-row" aria-hidden="true">
-                {projects.map((p, i) => (
-                  <img key={p.slug} src={p.icon} alt="" style={{ animationDelay: `${i * 90}ms` }} />
-                ))}
-              </div>
-            )}
-          </div>
+      <main className="wrap">
+        <section className="intro">
+          <h1>{t.title}</h1>
+          <p>{t.lead}</p>
         </section>
 
-        <section id="work" className="section">
-          <div className="wrap">
-            <h2>{t.work.title}</h2>
-            <p className="sub">{t.work.sub}</p>
-            {failed && <p className="sub">{lang === 'az' ? 'Layihələr yüklənmədi. Səhifəni yenilə.' : 'Could not load the projects. Refresh the page.'}</p>}
-            <div className="grid">
-              {(projects ?? Array.from({ length: 5 }, () => null)).map((p, i) =>
-                p ? <Card key={p.slug} p={p} t={t} onOpen={() => setOpen(p.slug)} /> : <div key={i} className="card skeleton" />,
-              )}
-            </div>
-          </div>
-        </section>
+        <div className="tabs" role="tablist" aria-label={t.title}>
+          {GROUPS.map((g) => (
+            <button key={g} type="button" role="tab" id={`tab-${g}`} aria-selected={g === group} aria-controls="list"
+              className={g === group ? 'on' : ''} onClick={() => pick(g)}>
+              {t.tabs[g]}
+              {projects && <span className="count">{count(g)}</span>}
+            </button>
+          ))}
+        </div>
 
-        <section id="studio" className="section alt">
-          <div className="wrap">
-            <h2>{t.studio.title}</h2>
-            <div className="services">
-              {t.studio.items.map((s, i) => (
-                <div key={s.t} className="service">
-                  <span className="num">0{i + 1}</span>
-                  <h3>{s.t}</h3>
-                  <p>{s.d}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="contact" className="section">
-          <div className="wrap contact">
-            <div>
-              <h2>{t.contact.title}</h2>
-              <p className="sub">{t.contact.sub}</p>
-            </div>
-            <ContactForm t={t} projects={projects ?? []} />
-          </div>
+        <section id="list" role="tabpanel" aria-labelledby={`tab-${group}`} className="list">
+          {failed && <p className="note">{t.error}</p>}
+          {!shown && !failed && [0, 1, 2].map((i) => <div key={i} className="item skeleton" />)}
+          {shown && shown.length === 0 && <p className="note">{t.empty}</p>}
+          {shown?.map((p) => <Item key={p.slug} p={p} t={t} />)}
         </section>
       </main>
 
-      <footer className="footer">
-        <div className="wrap footer-in">
-          <span>© {new Date().getFullYear()} fidigital studio</span>
-          <span>{t.footer}</span>
-        </div>
+      <footer className="foot">
+        <div className="wrap">© {new Date().getFullYear()} · {t.footer}</div>
       </footer>
-
-      {current && <Detail p={current} t={t} onClose={() => setOpen(null)} />}
     </>
   );
 }
 
-function Card({ p, t, onOpen }: { p: Project; t: Strings; onOpen: () => void }) {
+function Item({ p, t }: { p: Project; t: Strings }) {
+  const [open, setOpen] = useState(false);
+  const links = (['appStore', 'googlePlay', 'web'] as const).filter((k) => p.links[k]);
   return (
-    <button type="button" className="card" onClick={onOpen} style={{ ['--c' as string]: p.color }}>
-      <div className="card-top">
-        <img src={p.icon} alt="" width={72} height={72} />
-        <span className={`pill ${p.status}`}>{t.status[p.status]}</span>
-      </div>
-      <h3>{p.name}</h3>
-      <p className="tagline">{p.tagline}</p>
-      <p className="summary">{p.summary}</p>
-      <div className="card-foot">
-        <span className="meta">{t.kind[p.kind]} · {p.platforms.join(' · ')}</span>
-        <span className="arrow" aria-hidden="true">→</span>
-      </div>
-    </button>
-  );
-}
-
-function Detail({ p, t, onClose }: { p: Project; t: Strings; onClose: () => void }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const prev = document.activeElement as HTMLElement | null;
-    ref.current?.focus();
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    document.addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
-      prev?.focus();
-    };
-  }, [onClose]);
-  const links = (['web', 'appStore', 'googlePlay'] as const).filter((k) => p.links[k]);
-  return (
-    <div className="overlay" onClick={onClose}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabIndex={-1} ref={ref}
-        onClick={(e) => e.stopPropagation()} style={{ ['--c' as string]: p.color }}>
-        <button type="button" className="close" onClick={onClose} aria-label={t.detail.close}>×</button>
-        <div className="sheet-head">
-          <img src={p.icon} alt="" width={96} height={96} />
-          <div>
+    <article className="item" style={{ ['--c' as string]: p.color }} id={p.slug}>
+      <div className="item-main">
+        <img className="icon" src={p.icon} alt="" width={88} height={88} />
+        <div className="item-text">
+          <div className="item-meta">
+            <span className="cat">{p.category}</span>
             <span className={`pill ${p.status}`}>{t.status[p.status]}</span>
-            <h2 id="sheet-title">{p.name}</h2>
-            <p className="tagline">{p.tagline}</p>
           </div>
-        </div>
-        <p className="lead small">{p.summary}</p>
-        <h4>{t.detail.features}</h4>
-        <ul className="features">{p.features.map((f) => <li key={f}>{f}</li>)}</ul>
-        <div className="two">
-          <div>
-            <h4>{t.detail.platforms}</h4>
-            <div className="chips">{p.platforms.map((x) => <span key={x} className="chip">{x}</span>)}</div>
-          </div>
-          <div>
-            <h4>{t.detail.stack}</h4>
-            <div className="chips">{p.stack.map((x) => <span key={x} className="chip">{x}</span>)}</div>
-          </div>
-        </div>
-        <div className="sheet-links">
-          {links.length
-            ? links.map((k) => <a key={k} className="btn primary" href={p.links[k]} target="_blank" rel="noopener noreferrer">{t.detail[k]} ↗</a>)
-            : <p className="soon">{t.detail.soon}</p>}
+          <h2>{p.name}</h2>
+          <p className="tagline">{p.tagline}</p>
+          <p className="summary">{p.summary}</p>
+          <p className="status-line">{p.statusLine}</p>
         </div>
       </div>
-    </div>
+
+      <div className="actions">
+        {links.length
+          ? links.map((k) => (
+              <a key={k} className={`get ${k}`} href={p.links[k]} target="_blank" rel="noopener noreferrer">
+                {k === 'appStore' && <AppleGlyph />}
+                {k === 'googlePlay' && <PlayGlyph />}
+                {t.get[k]}
+              </a>
+            ))
+          : <span className="soon">{t.soon}</span>}
+        <button type="button" className="more" aria-expanded={open} aria-controls={`more-${p.slug}`} onClick={() => setOpen(!open)}>
+          {open ? t.less : t.more}
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style={{ transform: open ? 'rotate(180deg)' : 'none' }}>
+            <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+      </div>
+
+      {open && (
+        <div className="details" id={`more-${p.slug}`}>
+          <p>{p.body}</p>
+          <h3>{t.features}</h3>
+          <ul>{p.features.map((f) => <li key={f}>{f}</li>)}</ul>
+          <h3>{t.stack}</h3>
+          <div className="chips">
+            {[...p.platforms, ...p.stack].map((x) => <span key={x} className="chip">{x}</span>)}
+          </div>
+        </div>
+      )}
+    </article>
   );
 }
 
-function ContactForm({ t, projects }: { t: Strings; projects: Project[] }) {
-  const [state, setState] = useState<'idle' | 'sending' | 'ok' | 'err' | 'slow'>('idle');
-  async function submit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const data = Object.fromEntries(new FormData(form).entries());
-    setState('sending');
-    try {
-      const r = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      });
-      if (r.status === 429) return setState('slow');
-      if (!r.ok) return setState('err');
-      form.reset();
-      setState('ok');
-    } catch {
-      setState('err');
-    }
-  }
-  return (
-    <form className="form" onSubmit={submit}>
-      <label>{t.contact.name}<input name="name" required maxLength={120} autoComplete="name" /></label>
-      <label>{t.contact.email}<input name="email" type="email" required maxLength={200} autoComplete="email" /></label>
-      <label>{t.contact.project}
-        <select name="project" defaultValue="">
-          <option value="">{t.contact.general}</option>
-          {projects.map((p) => <option key={p.slug} value={p.slug}>{p.name}</option>)}
-        </select>
-      </label>
-      <label>{t.contact.message}<textarea name="message" required minLength={5} maxLength={4000} rows={5} /></label>
-      <input className="hp" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-      <button className="btn primary" type="submit" disabled={state === 'sending'}>
-        {state === 'sending' ? t.contact.sending : t.contact.send}
-      </button>
-      <p className={`form-msg ${state}`} role="status" aria-live="polite">
-        {state === 'ok' ? t.contact.ok : state === 'err' ? t.contact.err : state === 'slow' ? t.contact.slow : ''}
-      </p>
-    </form>
-  );
-}
+const AppleGlyph = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+    <path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.6-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.2-.8s1.9.8 3.2.8c1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.6-1-2.6-4zM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4z" />
+  </svg>
+);
+
+const PlayGlyph = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+    <path fill="currentColor" d="M4 2.8v18.4c0 .6.6.9 1.1.6l15.4-9.2c.5-.3.5-1 0-1.3L5.1 2.2C4.6 1.9 4 2.2 4 2.8z" />
+  </svg>
+);
