@@ -97,6 +97,15 @@ MIGRATIONS = [
             {"en": "On the App Store and Google Play", "az": "App Store və Google Play-də"},
         ),
     ),
+    (
+        "2026-12-droplio-on-google-play",
+        lambda con: _published(
+            con,
+            "droplio",
+            {"googlePlay": "https://play.google.com/store/apps/details?id=com.droplio.game"},
+            {"en": "On Google Play, coming to the App Store", "az": "Google Play-də, tezliklə App Store-da"},
+        ),
+    ),
 ]
 
 
