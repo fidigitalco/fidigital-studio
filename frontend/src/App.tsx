@@ -98,7 +98,7 @@ export default function App() {
       <header className="top">
         <div className="wrap top-in">
           <a className="logo" href="#apps" onClick={() => pick('apps')} aria-label="fidigital">
-            <span className="logo-mark" aria-hidden="true">fi<i /></span>
+            <svg className="logo-mark" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="120" className="lm-bg" /><path className="lm-fg" d="M196.20270270270274 381.0V248.56756756756758H153.63513513513516V213.43243243243245H196.20270270270274V182.35135135135135Q196.20270270270274 165.1216216216216 206.50675675675677 154.81756756756755Q216.81081081081084 144.51351351351352 233.3648648648649 144.51351351351352H277.2837837837838V179.64864864864865H248.22972972972974Q238.77027027027032 179.64864864864865 238.77027027027032 189.78378378378378V213.43243243243245H282.6891891891892V248.56756756756758H238.77027027027032V381.0Z M315.7972972972973 381.0V213.43243243243245H358.36486486486484V381.0Z" /><circle className="lm-dot" cx="337.08" cy="163.09" r="32.09" /></svg>
             <span className="logo-word">fidigital</span>
           </a>
           <div className="lang" role="group" aria-label="Language">

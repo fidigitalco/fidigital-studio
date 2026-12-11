@@ -36,8 +36,10 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
 .top { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
 .top-in { display: flex; align-items: center; justify-content: space-between; height: 64px; }
 .logo { display: flex; align-items: center; gap: 11px; text-decoration: none; color: inherit; }
-.logo-mark { position: relative; width: 36px; height: 36px; border-radius: 10px; background: var(--ink); color: var(--bg); display: grid; place-items: center; font: 700 17px var(--display); }
-.logo-mark i { position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.logo-mark { width: 36px; height: 36px; display: block; }
+.lm-bg { fill: var(--ink); }
+.lm-fg { fill: var(--bg); }
+.lm-dot { fill: var(--accent); }
 .logo-word { font: 700 19px var(--display); letter-spacing: -0.02em; }
 .lang { display: flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
 .lang button { border: 0; background: none; color: var(--muted); font: 600 13px var(--font); padding: 0 12px; min-height: 34px; border-radius: 999px; cursor: pointer; }
