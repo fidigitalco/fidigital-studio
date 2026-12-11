@@ -2,8 +2,8 @@
 
 After the first start the database is the source of truth: edit in /admin,
 not here. Droplio, JellyPebble and SafeTalk are copied from PROJECTS (so the
-site looks the same); Foltiva and DevPulse start hidden from the site until
-they are switched on in the admin; Vyntro (formerly SetPilot) is shown.
+site looks the same); DevPulse starts hidden from the site until it is
+switched on in the admin; Foltiva and Vyntro (formerly SetPilot) are shown.
 """
 import copy
 
@@ -28,7 +28,7 @@ FOLTIVA = {
     "platforms": ["iOS", "Android"],
     "stack": ["React Native", "Expo", "SQLite"],
     "links": {},
-    "visible": False,
+    "visible": True,
     "appleId": "",
     "playId": "",
     "en": {
