@@ -1,10 +1,11 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import Admin from './admin/Admin';
 import './styles.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    {location.pathname.replace(/\/+$/, '') === '/admin' ? <Admin /> : <App />}
   </StrictMode>,
 );

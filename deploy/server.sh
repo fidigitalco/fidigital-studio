@@ -4,6 +4,8 @@
 #   code      /opt/fidigital          (copied by push.sh)
 #   service   fidigital.service  → uvicorn on 127.0.0.1:<port in /etc/fidigital.port>
 #   Caddy     $HOST_NAME → 127.0.0.1:$PORT, HTTPS on its own
+#   data      /var/lib/fidigital/studio.db  (admin edits and stats; deploys never touch it)
+#   secrets   /etc/fidigital.env            (ADMIN_PASSWORD, optional ASC_* and <APP>_ADMIN_URL/KEY)
 set -euo pipefail
 APP=/opt/fidigital
 PORT_FILE=/etc/fidigital.port
@@ -26,6 +28,30 @@ else
 fi
 echo "Port: $PORT"
 
+# The admin password: made once, shown once. Change it by editing the file
+# and restarting:  nano /etc/fidigital.env && systemctl restart fidigital
+ENV_FILE=/etc/fidigital.env
+NEW_PASSWORD=""
+if [ ! -s "$ENV_FILE" ]; then
+  NEW_PASSWORD=$(openssl rand -base64 18 | tr -d '/+=' | cut -c1-20)
+  umask 077
+  cat > "$ENV_FILE" <<ENV
+ADMIN_PASSWORD=$NEW_PASSWORD
+ADMIN_SECRET=$(openssl rand -hex 32)
+# App Store Connect statistics (optional). Put the .p8 key at /etc/fidigital/AuthKey.p8
+# (chown root:fidigital, chmod 640) and fill these in:
+# ASC_ISSUER_ID=
+# ASC_KEY_ID=
+# ASC_KEY_FILE=/etc/fidigital/AuthKey.p8
+# ASC_VENDOR_NUMBER=
+# Apps' own servers, for users and usage in the admin (the key is that server's ADMIN_API_KEY):
+# VYNTRO_ADMIN_URL=
+# VYNTRO_ADMIN_KEY=
+ENV
+  umask 022
+fi
+chown root:root "$ENV_FILE"; chmod 600 "$ENV_FILE"
+
 [ -x "$APP/backend/.venv/bin/python" ] || python3 -m venv "$APP/backend/.venv"
 "$APP/backend/.venv/bin/pip" install -q --upgrade pip
 "$APP/backend/.venv/bin/pip" install -q -r "$APP/backend/requirements.txt"
@@ -41,6 +67,9 @@ User=fidigital
 Group=fidigital
 WorkingDirectory=$APP/backend
 Environment=STUDIO_DIST=$APP/frontend/dist
+Environment=STUDIO_DB=/var/lib/fidigital/studio.db
+EnvironmentFile=$ENV_FILE
+StateDirectory=fidigital
 ExecStart=$APP/backend/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port $PORT --proxy-headers --forwarded-allow-ips 127.0.0.1
 Restart=always
 NoNewPrivileges=true
@@ -64,4 +93,8 @@ if ! grep -q "$HOST_NAME" "$CADDYFILE"; then
 fi
 
 for i in $(seq 1 20); do curl -fsS "http://127.0.0.1:$PORT/api/health" >/dev/null && break; sleep 0.5; done
-curl -fsS "http://127.0.0.1:$PORT/api/health" >/dev/null && echo "OK → https://$HOST_NAME"
+curl -fsS "http://127.0.0.1:$PORT/api/health" >/dev/null && echo "OK → https://$HOST_NAME  (admin: https://$HOST_NAME/admin)"
+if [ -n "$NEW_PASSWORD" ]; then
+  echo
+  echo "Admin password (shown once, kept in $ENV_FILE): $NEW_PASSWORD"
+fi
