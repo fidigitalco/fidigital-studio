@@ -133,9 +133,9 @@ PROJECTS = [
         },
     },
     {
-        "slug": "setpilot",
-        "name": "SetPilot",
-        "icon": "/projects/setpilot.png",
+        "slug": "vyntro",
+        "name": "Vyntro",
+        "icon": "/projects/vyntro.png",
         "color": "#16A34A",
         "group": "apps",
         "status": "building",
@@ -147,7 +147,7 @@ PROJECTS = [
             "statusLine": "In development for iOS and Android",
             "tagline": "Train with purpose. Track real progress.",
             "summary": "An offline-first gym companion that turns your workout history into clear, careful next-step guidance.",
-            "body": "Logging workouts is easy; knowing whether you are actually progressing is not. SetPilot keeps everything on your phone, works without an account or a connection, and reads your history to suggest the next sensible step: more weight, more reps, or a lighter week.",
+            "body": "Logging workouts is easy; knowing whether you are actually progressing is not. Vyntro keeps everything on your phone, works without an account or a connection, and reads your history to suggest the next sensible step: more weight, more reps, or a lighter week.",
             "features": [
                 "Fully offline, with no account required",
                 "Editable plans for two to five training days a week",
@@ -161,7 +161,7 @@ PROJECTS = [
             "statusLine": "iOS və Android üçün hazırlanır",
             "tagline": "Məqsədlə məşq et. Real irəliləyişi izlə.",
             "summary": "İnternetsiz işləyən idman yoldaşı: məşq tarixçəni aydın və ehtiyatlı növbəti addım tövsiyələrinə çevirir.",
-            "body": "Məşqi qeyd etmək asandır, həqiqətən irəlilədiyini bilmək isə yox. SetPilot hər şeyi telefonunda saxlayır, hesab və internet olmadan işləyir, tarixçəni oxuyub növbəti ağlabatan addımı təklif edir: daha çox çəki, daha çox təkrar və ya yüngül həftə.",
+            "body": "Məşqi qeyd etmək asandır, həqiqətən irəlilədiyini bilmək isə yox. Vyntro hər şeyi telefonunda saxlayır, hesab və internet olmadan işləyir, tarixçəni oxuyub növbəti ağlabatan addımı təklif edir: daha çox çəki, daha çox təkrar və ya yüngül həftə.",
             "features": [
                 "Tam internetsiz, hesab tələb etmir",
                 "Həftədə iki-beş məşq günü üçün dəyişdirilə bilən planlar",
