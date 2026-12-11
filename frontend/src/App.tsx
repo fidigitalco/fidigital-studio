@@ -22,6 +22,31 @@ type Project = {
 
 const GROUPS: Group[] = ['apps', 'games'];
 
+// Footer links. A link left empty ('') is not shown: fill in WhatsApp
+// (https://wa.me/<number with country code, digits only>) and LinkedIn to show them.
+const SOCIAL: { name: string; href: string; icon: JSX.Element }[] = [
+  {
+    name: 'Telegram',
+    href: 'https://t.me/FiDigitalCoSupportBot',
+    icon: <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.9 4.3 18.7 19.4c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-5 9.2-8.3c.4-.4-.1-.6-.6-.2L6.1 13.1 1.2 11.6c-1.1-.3-1.1-1.1.2-1.6L20.6 2.6c.9-.3 1.7.2 1.3 1.7z"/></svg>,
+  },
+  {
+    name: 'Instagram',
+    href: 'https://instagram.com/fidigitalco',
+    icon: <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" strokeWidth="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg>,
+  },
+  {
+    name: 'WhatsApp',
+    href: '',
+    icon: <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z"/><path fill="currentColor" d="M9 8.2c.2-.4.4-.4.7-.4h.5c.2 0 .4 0 .5.4l.6 1.4c.1.2 0 .4-.1.6l-.4.5c-.1.1-.2.3 0 .5.6 1 1.4 1.7 2.4 2.2.2.1.4.1.5-.1l.5-.6c.2-.2.3-.2.6-.1l1.4.7c.2.1.3.2.3.4 0 .5-.2 1.1-.7 1.4-.5.3-1.2.5-2.2.1-1.4-.5-2.8-1.6-3.7-2.9-.7-1-1-1.9-.9-2.6 0-.6.3-1.1.6-1.5z"/></svg>,
+  },
+  {
+    name: 'LinkedIn',
+    href: '',
+    icon: <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="currentColor" strokeWidth="2"/><path fill="currentColor" d="M7 10h2v7H7zm1-3.5a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4zM11 10h2v1c.4-.7 1.2-1.2 2.2-1.2 1.7 0 2.3 1.1 2.3 2.8V17h-2v-4c0-.9-.3-1.5-1.1-1.5-.9 0-1.4.6-1.4 1.6V17h-2z"/></svg>,
+  },
+];
+
 function initialLang(): Lang {
   try {
     const saved = localStorage.getItem('lang');
@@ -73,7 +98,7 @@ export default function App() {
       <header className="top">
         <div className="wrap top-in">
           <a className="logo" href="#apps" onClick={() => pick('apps')} aria-label="fidigital">
-            <span className="logo-mark" aria-hidden="true">fi<i /></span>
+            <svg className="logo-mark" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="120" className="lm-bg" /><path className="lm-fg" d="M196.20270270270274 381.0V248.56756756756758H153.63513513513516V213.43243243243245H196.20270270270274V182.35135135135135Q196.20270270270274 165.1216216216216 206.50675675675677 154.81756756756755Q216.81081081081084 144.51351351351352 233.3648648648649 144.51351351351352H277.2837837837838V179.64864864864865H248.22972972972974Q238.77027027027032 179.64864864864865 238.77027027027032 189.78378378378378V213.43243243243245H282.6891891891892V248.56756756756758H238.77027027027032V381.0Z M315.7972972972973 381.0V213.43243243243245H358.36486486486484V381.0Z" /><circle className="lm-dot" cx="337.08" cy="163.09" r="32.09" /></svg>
             <span className="logo-word">fidigital</span>
           </a>
           <div className="lang" role="group" aria-label="Language">
@@ -111,7 +136,17 @@ export default function App() {
       </main>
 
       <footer className="foot">
-        <div className="wrap">© {new Date().getFullYear()} · {t.footer}</div>
+        <div className="wrap foot-in">
+          <span>© {new Date().getFullYear()} · {t.footer}</span>
+          <nav className="social" aria-label="Social">
+            {SOCIAL.filter((x) => x.href).map((x) => (
+              <a key={x.name} href={x.href} target="_blank" rel="noopener noreferrer" aria-label={x.name}>
+                {x.icon}
+                <span>{x.name}</span>
+              </a>
+            ))}
+          </nav>
+        </div>
       </footer>
     </>
   );
