@@ -70,10 +70,33 @@ def _show(con, slug: str):
         con.execute("UPDATE apps SET data = ? WHERE slug = ?", (json.dumps(data, ensure_ascii=False), slug))
 
 
+def _published(con, slug: str, links: dict, status_line: dict):
+    """Mark an app as out in the stores. Links already stored are kept: only
+    missing ones are added."""
+    row = con.execute("SELECT data FROM apps WHERE slug = ?", (slug,)).fetchone()
+    if not row:
+        return
+    data = json.loads(row["data"])
+    data["links"] = {**links, **{k: v for k, v in data.get("links", {}).items() if v}}
+    data["status"] = "live"
+    for lang, line in status_line.items():
+        data.setdefault(lang, {})["statusLine"] = line
+    con.execute("UPDATE apps SET data = ? WHERE slug = ?", (json.dumps(data, ensure_ascii=False), slug))
+
+
 # One-time changes to data already in the database. Each runs once, on the
 # first start after a deploy, and is never repeated.
 MIGRATIONS = [
     ("2026-12-show-foltiva", lambda con: _show(con, "foltiva")),
+    (
+        "2026-12-jellypebble-in-stores",
+        lambda con: _published(
+            con,
+            "jellypebble",
+            {"googlePlay": "https://play.google.com/store/apps/details?id=com.fidigital.jellypebble"},
+            {"en": "On the App Store and Google Play", "az": "App Store və Google Play-də"},
+        ),
+    ),
 ]
 
 

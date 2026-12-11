@@ -177,13 +177,15 @@ PROJECTS = [
         "icon": "/projects/jellypebble.png",
         "color": "#6C63FF",
         "group": "games",
-        "status": "beta",
+        "status": "live",
         "platforms": ["iOS", "Android"],
         "stack": ["Godot 4", "GDScript", "Python tools"],
-        "links": {},
+        "links": {
+            "googlePlay": "https://play.google.com/store/apps/details?id=com.fidigital.jellypebble",
+        },
         "en": {
             "category": "Casual · Puzzle",
-            "statusLine": "In review on the App Store, coming to Google Play",
+            "statusLine": "On the App Store and Google Play",
             "tagline": "Drop. Merge. Grow.",
             "summary": "A relaxing physics merge puzzle: drop squishy jelly pebbles, merge matching colours and grow them into a glowing Moonpebble.",
             "body": "Pebbles fall into a glass jar; two of the same colour merge into a bigger one, and quick merges in a row set off chain bonuses. Keep the pile below the red line and plan each drop. There is an endless Classic mode and 100 handcrafted levels with goals such as creating a special pebble, chain reactions or reaching a score within a limited number of drops.",
@@ -198,7 +200,7 @@ PROJECTS = [
         },
         "az": {
             "category": "Casual · Puzzle",
-            "statusLine": "App Store-da yoxlamadadır, tezliklə Google Play-də",
+            "statusLine": "App Store və Google Play-də",
             "tagline": "At. Birləşdir. Böyüt.",
             "summary": "Rahatladıcı fizika birləşdirmə tapmacası: yumşaq jele daşları at, eyni rəngləri birləşdir və onları parlayan Ay daşına qədər böyüt.",
             "body": "Daşlar şüşə qaba düşür, eyni rəngli iki daş birləşib daha böyüyünə çevrilir, ard-arda sürətli birləşmələr isə zəncir bonusu verir. Yığını qırmızı xəttin altında saxla və hər atışı planla. Sonsuz Klassik rejim və xüsusi daş yaratmaq, zəncir reaksiyası və ya məhdud atışla xal toplamaq kimi məqsədləri olan 100 əl ilə hazırlanmış səviyyə var.",
