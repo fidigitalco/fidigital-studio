@@ -47,6 +47,7 @@ def init():
                 proceeds REAL NOT NULL DEFAULT 0,
                 PRIMARY KEY (slug, day, source)
             );
+            CREATE TABLE IF NOT EXISTS migrations (name TEXT PRIMARY KEY);
             """
         )
         have = {r["slug"] for r in con.execute("SELECT slug FROM apps")}
@@ -56,6 +57,30 @@ def init():
                     "INSERT INTO apps (slug, position, data) VALUES (?, ?, ?)",
                     (app["slug"], i, json.dumps(app, ensure_ascii=False)),
                 )
+        _migrate(con)
+
+
+def _show(con, slug: str):
+    row = con.execute("SELECT data FROM apps WHERE slug = ?", (slug,)).fetchone()
+    if row:
+        data = {**json.loads(row["data"]), "visible": True}
+        con.execute("UPDATE apps SET data = ? WHERE slug = ?", (json.dumps(data, ensure_ascii=False), slug))
+
+
+# One-time changes to data already in the database. Each runs once, on the
+# first start after a deploy, and is never repeated, so the admin can still
+# change the same thing afterwards.
+MIGRATIONS = [
+    ("2026-12-show-foltiva", lambda con: _show(con, "foltiva")),
+]
+
+
+def _migrate(con):
+    done = {r["name"] for r in con.execute("SELECT name FROM migrations")}
+    for name, run in MIGRATIONS:
+        if name not in done:
+            run(con)
+            con.execute("INSERT INTO migrations (name) VALUES (?)", (name,))
 
 
 def list_apps():
