@@ -71,8 +71,7 @@ def _show(con, slug: str):
 
 
 # One-time changes to data already in the database. Each runs once, on the
-# first start after a deploy, and is never repeated, so the admin can still
-# change the same thing afterwards.
+# first start after a deploy, and is never repeated.
 MIGRATIONS = [
     ("2026-12-show-foltiva", lambda con: _show(con, "foltiva")),
 ]

@@ -147,7 +147,7 @@ VYNTRO = {
     },
 }
 
-# The order the admin lists them in.
+# The order they are written into the database in.
 SEED = [
     FOLTIVA,
     DEVPULSE,
