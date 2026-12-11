@@ -1,11 +1,14 @@
-"""The admin's data, in one SQLite file (STUDIO_DB, default backend/studio.db).
+"""The site's app entries kept in one SQLite file (STUDIO_DB, default backend/studio.db).
 
-    apps   one row per managed app: the same shape as an entry in PROJECTS,
-           plus `visible` (shown on the public site) and `appleId`
-    stats  one row per app, day and source: downloads and proceeds (USD)
+    apps   one row per app in managed.py: the same shape as an entry in PROJECTS,
+           plus `visible` (shown on the public site)
+    stats  left from the removed admin panel; nothing reads it
 
 On the server the file lives in /var/lib/fidigital, outside the code folder,
-so deploys never touch it.
+so deploys never touch it. It holds what was edited in the old admin panel
+(store links, texts, which apps are shown), so the site keeps showing that.
+There is no admin panel any more: change an entry here with a one-time
+migration in MIGRATIONS below.
 """
 import json
 import os
@@ -88,50 +91,3 @@ def list_apps():
         rows = con.execute("SELECT data FROM apps ORDER BY position").fetchall()
     return [json.loads(r["data"]) for r in rows]
 
-
-def get_app(slug: str):
-    with connect() as con:
-        row = con.execute("SELECT data FROM apps WHERE slug = ?", (slug,)).fetchone()
-    return json.loads(row["data"]) if row else None
-
-
-def save_app(slug: str, data: dict):
-    data = {**data, "slug": slug}
-    with connect() as con:
-        con.execute("UPDATE apps SET data = ? WHERE slug = ?", (json.dumps(data, ensure_ascii=False), slug))
-
-
-def put_stats(slug: str, day: str, source: str, downloads: int, proceeds: float):
-    with connect() as con:
-        con.execute(
-            """INSERT INTO stats (slug, day, source, downloads, proceeds) VALUES (?, ?, ?, ?, ?)
-               ON CONFLICT (slug, day, source) DO UPDATE SET downloads = excluded.downloads, proceeds = excluded.proceeds""",
-            (slug, day, source, downloads, proceeds),
-        )
-
-
-def delete_stats(slug: str, day: str, source: str):
-    with connect() as con:
-        con.execute("DELETE FROM stats WHERE slug = ? AND day = ? AND source = ?", (slug, day, source))
-
-
-def stats_since(day: str):
-    with connect() as con:
-        rows = con.execute(
-            "SELECT slug, day, source, downloads, proceeds FROM stats WHERE day >= ? ORDER BY day",
-            (day,),
-        ).fetchall()
-    return [dict(r) for r in rows]
-
-
-def synced_days(source: str, since: str):
-    """Days already fetched from a source (a marker row with slug '*')."""
-    with connect() as con:
-        rows = con.execute("SELECT day FROM stats WHERE slug = '*' AND source = ? AND day >= ?", (source, since)).fetchall()
-    return {r["day"] for r in rows}
-
-
-def forget_synced(source: str):
-    """Make the next sync read every day again (after an app's store ID changes)."""
-    with connect() as con:
-        con.execute("DELETE FROM stats WHERE slug = '*' AND source = ?", (source,))

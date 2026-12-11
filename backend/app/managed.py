@@ -1,9 +1,9 @@
-"""The six apps the admin panel manages, as first written into the database.
+"""Six apps whose site entries live in the database (store.py), as first written there.
 
-After the first start the database is the source of truth: edit in /admin,
-not here. Droplio, JellyPebble and SafeTalk are copied from PROJECTS (so the
+After the first start the database is the source of truth: change an entry
+with a one-time migration in store.MIGRATIONS, not here. Droplio, JellyPebble and SafeTalk are copied from PROJECTS (so the
 site looks the same); DevPulse starts hidden from the site until it is
-switched on in the admin; Foltiva and Vyntro (formerly SetPilot) are shown.
+switched on; Foltiva and Vyntro (formerly SetPilot) are shown.
 """
 import copy
 
