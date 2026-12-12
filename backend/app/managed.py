@@ -2,8 +2,8 @@
 
 After the first start the database is the source of truth: change an entry
 with a one-time migration in store.MIGRATIONS, not here. Droplio, JellyPebble and SafeTalk are copied from PROJECTS (so the
-site looks the same); DevPulse starts hidden from the site until it is
-switched on; Foltiva and Vyntro (formerly SetPilot) are shown.
+site looks the same); Foltiva, DevPulse and Vyntro (formerly SetPilot)
+are shown.
 """
 import copy
 
@@ -71,7 +71,7 @@ DEVPULSE = {
     "platforms": ["Web"],
     "stack": ["React", "FastAPI", "PostgreSQL"],
     "links": {},
-    "visible": False,
+    "visible": True,
     "appleId": "",
     "playId": "",
     "en": {

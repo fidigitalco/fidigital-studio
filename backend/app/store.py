@@ -88,6 +88,7 @@ def _published(con, slug: str, links: dict, status_line: dict):
 # first start after a deploy, and is never repeated.
 MIGRATIONS = [
     ("2026-12-show-foltiva", lambda con: _show(con, "foltiva")),
+    ("2026-12-show-devpulse", lambda con: _show(con, "devpulse")),
     (
         "2026-12-jellypebble-in-stores",
         lambda con: _published(
