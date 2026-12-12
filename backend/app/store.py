@@ -106,6 +106,15 @@ MIGRATIONS = [
             {"en": "On Google Play, coming to the App Store", "az": "Google Play-də, tezliklə App Store-da"},
         ),
     ),
+    (
+        "2026-12-jellypebble-on-app-store",
+        lambda con: _published(
+            con,
+            "jellypebble",
+            {"appStore": "https://apps.apple.com/app/id6839735489"},
+            {"en": "On the App Store and Google Play", "az": "App Store və Google Play-də"},
+        ),
+    ),
 ]
 
 

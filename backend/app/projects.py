@@ -183,6 +183,7 @@ PROJECTS = [
         "platforms": ["iOS", "Android"],
         "stack": ["Godot 4", "GDScript", "Python tools"],
         "links": {
+            "appStore": "https://apps.apple.com/app/id6839735489",
             "googlePlay": "https://play.google.com/store/apps/details?id=com.fidigital.jellypebble",
         },
         "en": {
