@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { T, type Lang, type Strings } from './i18n';
+import './styles.css';
 
 type Group = 'apps' | 'games';
 type Project = {
